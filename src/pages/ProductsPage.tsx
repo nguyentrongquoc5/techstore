@@ -21,6 +21,8 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
 
   const q = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
@@ -35,7 +37,9 @@ export default function ProductsPage() {
   const [priceError, setPriceError] = useState('');
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     const params: Record<string, string> = { page: String(page), limit: String(PER_PAGE) };
     if (q) params.q = q;
     if (category) params.category = category;
@@ -46,13 +50,18 @@ export default function ProductsPage() {
     productService
       .getAll(params)
       .then((result) => {
+        if (!active) return;
         setProducts(result.items);
         setTotal(result.total);
         setTotalPages(result.totalPages);
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [q, category, brand, sort, page, minPrice, maxPrice]);
+      .catch((error: unknown) => {
+        if (!active) return;
+        setLoadError(error instanceof Error ? error.message : 'Không thể tải sản phẩm');
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [q, category, brand, sort, page, minPrice, maxPrice, retryKey]);
 
   useEffect(() => {
     productService.getCategories().then(setCategories).catch(console.error);
@@ -233,7 +242,12 @@ export default function ProductsPage() {
           <div className="bg-white rounded-xl border border-gray-100 p-4 sticky top-24">{renderFilterPanel()}</div>
         </aside>
         <div className="flex-1 min-w-0">
-          {loading ? <Loading /> : (
+          {loading ? <Loading /> : loadError ? (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700">
+              <p>Không tải được dữ liệu sản phẩm: {loadError}</p>
+              <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm text-white">Thử lại</button>
+            </div>
+          ) : (
             <>
               <p className="text-sm text-gray-500 mb-4">{total} sản phẩm</p>
               {products.length === 0 ? (

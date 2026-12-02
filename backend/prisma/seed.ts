@@ -210,11 +210,23 @@ async function seedMissingDevelopmentData() {
 }
 
 async function main() {
+  // Production phải chủ động bật seed demo; không tự sinh tài khoản mặc định.
+  // Docker Compose local bật ALLOW_DEMO_SEED=true chỉ để trình diễn.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    console.log('[Seed] Bỏ qua dữ liệu demo ở production (ALLOW_DEMO_SEED không bật).');
+    return;
+  }
   const force = process.argv.includes('--force');
 
   if (!force) {
     const existingUsers = await prisma.user.count();
     if (existingUsers > 0) {
+      // Bộ dữ liệu stress-test đã chứa đầy đủ catalog. Không tạo thêm 43 mẫu trùng.
+      const hasLargeDemoCatalog = await prisma.product.count({ where: { slug: { startsWith: 'demo-techstore-' } } }) > 0;
+      if (hasLargeDemoCatalog) {
+        console.log('[Seed] Đã nhận diện bộ dữ liệu DEMO lớn; không ghi đè/chỉnh sửa thống kê mẫu.');
+        return;
+      }
       if (process.env.NODE_ENV !== 'production') {
         await seedMissingDevelopmentData();
       }

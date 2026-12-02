@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "purpose": "synthetic demo dataset, NOT production records",
+  "archives": [
+    {
+      "name": "techstore-demo-database.zip",
+      "bytes": 55268763,
+      "sha256": "39e7ee7e8852836e9e65cbbe451d813b5a4b71d5f6edf77d4ea64a08c3b99dd6",
+      "entries": 2
+    },
+    {
+      "name": "techstore-demo-part-01.zip",
+      "bytes": 398984500,
+      "sha256": "839963aeb1bec6f4e21f82564a2672d88dafbe92d5f2f75ce886db237e0e61b6",
+      "entries": 1453
+    },
+    {
+      "name": "techstore-demo-part-02.zip",
+      "bytes": 398968405,
+      "sha256": "6431118b99d01d6bd3c3b4fc18dfa0e9a052caeacc04f74098d061854c2b47e4",
+      "entries": 1454
+    },
+    {
+      "name": "techstore-demo-part-03.zip",
+      "bytes": 398883618,
+      "sha256": "b6a1c735dd5c96a3c5b0e85d081fc9a59f3486507692a67f96e3b27122c7dc22",
+      "entries": 1453
+    },
+    {
+      "name": "techstore-demo-part-04.zip",
+      "bytes": 399013415,
+      "sha256": "cd9259ff24543c7d40b310cf15d47fc73cdd2416429ceb8b2ce8b7c7fe8d25f1",
+      "entries": 1454
+    },
+    {
+      "name": "techstore-demo-part-05.zip",
+      "bytes": 398835068,
+      "sha256": "505a9ba693abbd5d2070db1cd5b8a792f523b8cffe9b6ac46825fa6da401d2b2",
+      "entries": 1454
+    },
+    {
+      "name": "techstore-demo-part-06.zip",
+      "bytes": 316001816,
+      "sha256": "ed0ea25f9e9a93656cf22e731a5a70e54030c07749c52bcae5fedf56b3235ac0",
+      "entries": 1152
+    }
+  ]
+}

@@ -37,3 +37,26 @@ backend/prisma/data/
 *.njsproj
 *.sln
 *.sw?
+
+# Dataset demo lớn: lưu thành artifact ngoài repo, không commit
+backend/public/images/products/demo-gallery/
+backend/prisma/data/
+!backend/prisma/data/.gitkeep
+
+# SQLite additional files
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Backups and archives
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.bak
+
+# Private credentials
+*.pem
+*.key

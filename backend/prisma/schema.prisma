@@ -24,6 +24,8 @@ model User {
   wishlists      Wishlist[]
   passwordResets PasswordReset[]
   addresses      Address[]
+
+  @@index([role, isActive])
 }
 
 model Category {
@@ -56,6 +58,9 @@ model Product {
   reviews      Review[]
   wishlists    Wishlist[]
   variants     ProductVariant[]
+
+  @@index([status, categoryId, createdAt])
+  @@index([brand])
 }
 
 model ProductVariant {
@@ -108,6 +113,10 @@ model Order {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   statusLogs    OrderStatusLog[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus, createdAt])
 }
 
 model OrderStatusLog {
@@ -117,6 +126,8 @@ model OrderStatusLog {
   status    String
   changedBy String
   createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
 }
 
 model Coupon {
@@ -144,6 +155,8 @@ model Review {
   createdAt DateTime @default(now())
 
   @@unique([productId, userId])
+  @@index([productId, createdAt])
+  @@index([userId])
 }
 
 model Wishlist {
@@ -173,4 +186,6 @@ model Contact {
   email     String
   message   String
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

@@ -113,7 +113,7 @@ jobs:
           scan-type: 'fs'
           scan-ref: '.'
           format: 'table'
-          exit-code: '0'          # Không fail pipeline vì cảnh báo (có thể đổi thành 1)
+          exit-code: '1'          # Fail CI khi có CVE HIGH/CRITICAL đã có bản vá
           severity: 'CRITICAL,HIGH'
           ignore-unfixed: true
 
@@ -208,7 +208,8 @@ jobs:
             curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
             echo "✓ Backend deploy triggered"
           else
-            echo "⚠ RENDER_DEPLOY_HOOK chưa được set trong GitHub Secrets → bỏ qua deploy API"
+            echo "ERROR: RENDER_DEPLOY_HOOK chưa cấu hình, không thể xác nhận deploy API" >&2
+            exit 1
           fi
 
           if [ -n "$RENDER_DEPLOY_HOOK_WEB" ]; then
@@ -221,7 +222,7 @@ jobs:
 
       - name: Wait for Render service to become healthy
         env:
-          API_HEALTH_URL: ${{ vars.API_HEALTH_URL || 'https://techstore-api.onrender.com/api/health' }}
+          API_HEALTH_URL: ${{ vars.API_HEALTH_URL || 'https://techstore-api.onrender.com/api/ready' }}
         run: |
           echo "Đợi 45s để Render pull image & khởi động..."
           sleep 45
@@ -235,9 +236,8 @@ jobs:
             echo "Lần $i thất bại, đợi thêm 15s..."
             sleep 15
           done
-          echo "⚠ Health check chưa thành công sau nhiều lần thử (Render free tier có thể cold-start lâu)."
-          # Không fail pipeline để tránh false-negative trên free plan
-          exit 0
+          echo "ERROR: Readiness check thất bại sau các lần retry." >&2
+          exit 1
 
       - name: Summary
         run: |

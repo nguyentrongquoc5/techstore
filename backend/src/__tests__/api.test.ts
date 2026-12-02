@@ -99,7 +99,8 @@ describe('TechStore API', () => {
       expect(allBrands.status).toBe(200);
       expect(allBrands.body).toEqual(['Apple', 'Other', 'Test']);
 
-      const adminBrands = await request(app).get('/api/products/brands?status=all');
+      const adminBrands = await request(app).get('/api/products/brands?status=all')
+        .set('Authorization', `Bearer ${adminToken}`);
       expect(adminBrands.status).toBe(200);
       expect(adminBrands.body).toEqual(['Apple', 'Hidden', 'Other', 'Test']);
 
@@ -124,7 +125,8 @@ describe('TechStore API', () => {
 
     try {
       const response = await request(app)
-        .get(`/api/products?status=all&category=${category.id}&brand=FilterBrand&q=Admin%20Filter&minPrice=100&maxPrice=600&sort=stock-desc&limit=2`);
+        .get(`/api/products?status=all&category=${category.id}&brand=FilterBrand&q=Admin%20Filter&minPrice=100&maxPrice=600&sort=stock-desc&limit=2`)
+        .set('Authorization', `Bearer ${adminToken}`);
 
       expect(response.status).toBe(200);
       expect(response.body.total).toBe(2);

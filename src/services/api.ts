@@ -1,5 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
-
+const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 function getToken(): string | null {
   return localStorage.getItem('techstore_token');
 }
@@ -29,7 +28,7 @@ export async function api<T = unknown>(
 export function mediaUrl(path: string): string {
   if (!path || path.endsWith('/placeholder.jpg')) return '/images/products/placeholder.svg';
   if (path.startsWith('http')) return path;
-  const base = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/api$/, '');
+  const base = API_URL.replace(/\/api$/, '');
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
 

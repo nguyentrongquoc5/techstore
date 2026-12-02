@@ -11,7 +11,7 @@ COPY . .
 
 # VITE_API_URL phải trỏ tới backend public URL khi build cho production
 # Có thể override bằng --build-arg khi docker build / trong CI
-ARG VITE_API_URL=https://techstore-api.onrender.com/api
+ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
 
 RUN npm run build

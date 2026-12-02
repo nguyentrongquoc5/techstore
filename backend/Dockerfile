@@ -22,13 +22,13 @@ RUN mkdir -p prisma/data public/images/products
 
 ENV NODE_ENV=production
 ENV PORT=4000
-ENV DATABASE_URL="file:./data/prod.db"
+ENV DATABASE_URL="file:./data/techstore.db"
 
 EXPOSE 4000
 
 # Healthcheck used by Docker Compose / Render / Kubernetes
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:4000/api/health || exit 1
+  CMD wget -qO- http://127.0.0.1:4000/api/ready || exit 1
 
 # Start: ensure schema exists → seed demo data → start API server
 CMD ["sh", "-c", "mkdir -p prisma/data && npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npx tsx src/index.ts"]

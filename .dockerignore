@@ -1,9 +1,21 @@
-node_modules
-dist
-.git
+# Frontend image build context MUST NOT include the 2.20 GiB demo dataset.
+# Backend is a separate Docker build context defined in docker-compose.yml.
+backend/
+scripts/
+docs/
+node_modules/
+dist/
+.git/
+.github/
 .gitignore
 *.md
-.github
-.env*
-.vscode
-.idea
+*.ps1
+*.cmd
+*.zip
+.env
+.env.*
+.vscode/
+.idea/
+
+# Synthetic observability fixture; never send huge logs to frontend Docker build context.
+data/

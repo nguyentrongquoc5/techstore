@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { Prisma } from '@prisma/client';
 import path from 'path';
 import crypto from 'crypto';
@@ -111,7 +112,14 @@ const updateProductSchema = z
     { message: 'Giá khuyến mãi phải nhỏ hơn giá gốc', path: ['salePrice'] },
   );
 
-router.get('/', async (req, res) => {
+// Không để khách xem danh mục quản trị (status=all/inactive).
+function restrictNonActiveStatus(req: Request, res: Response, next: NextFunction) {
+  const status = String(req.query.status || 'active');
+  if (status === 'active') return next();
+  return adminRequired(req, res, next);
+}
+
+router.get('/', restrictNonActiveStatus, async (req, res) => {
   const { q, category, brand, minPrice, maxPrice, sort, status } = req.query;
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
@@ -194,7 +202,7 @@ router.get('/best-sellers', async (_req, res) => {
   res.json(list.map((p) => ({ ...mapProduct(p), categoryName: p.category.name })));
 });
 
-router.get('/brands', async (req, res) => {
+router.get('/brands', restrictNonActiveStatus, async (req, res) => {
   const category = req.query.category ? String(req.query.category) : undefined;
   const includeInactive = req.query.status === 'all';
   const rows = await prisma.product.findMany({
@@ -241,6 +249,9 @@ router.get('/:id', async (req, res) => {
     include: { category: true, variants: true },
   });
   if (!p) return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
+  if (p.status !== 'active') {
+    return adminRequired(req, res, () => res.json({ ...mapProduct(p), categoryName: p.category.name }));
+  }
   res.json({ ...mapProduct(p), categoryName: p.category.name });
 });
 

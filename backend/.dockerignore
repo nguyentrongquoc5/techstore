@@ -7,3 +7,6 @@ dist
 *.db
 *.db-journal
 prisma/data/
+
+# Bỏ qua dữ liệu 2-4 GiB khỏi Docker build context; compose bind-mount ảnh + DB
+public/images/products/demo-gallery/

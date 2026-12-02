@@ -20,6 +20,7 @@ import paymentRoutes from './routes/payments.js';
 import errorHandler from './middleware/errorHandler.js';
 import { createApiLimiter } from './middleware/rateLimit.js';
 import { getFrontendOrigins } from './utils/config.js';
+import { prisma } from './prisma.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -55,7 +56,17 @@ app.use('/images', express.static(path.join(__dirname, '../public/images')));
 
 app.use('/api', createApiLimiter());
 
+// Liveness = process đang chạy; readiness = database thực sự trả lời.
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.get('/api/ready', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, database: 'ready' });
+  } catch (error) {
+    console.error('[Readiness] Database unavailable', error);
+    res.status(503).json({ ok: false, database: 'unavailable' });
+  }
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);

@@ -57,12 +57,15 @@ router.get('/report', adminRequired, async (req, res) => {
 });
 
 router.get('/dashboard', adminRequired, async (_req, res) => {
-  const [productCount, userCount, orders, deliveredOrders, categories] = await Promise.all([
+  // Dashboard lớn: chỉ đọc các cột cần cho KPI thay vì tất cả JSON items/shippingInfo.
+  // Đơn gần đây lấy riêng 8 dòng, giảm RAM khi DB chứa hàng chục nghìn đơn.
+  const [productCount, userCount, orders, deliveredOrders, categories, recentOrders] = await Promise.all([
     prisma.product.count(),
     prisma.user.count(),
-    prisma.order.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.order.findMany({ select: { total: true, paymentStatus: true, status: true, createdAt: true } }),
     prisma.order.findMany({ where: { status: 'delivered' }, select: { items: true } }),
     prisma.category.findMany({ include: { _count: { select: { products: true } } } }),
+    prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 8, include: { statusLogs: true } }),
   ]);
 
   const revenue = orders
@@ -123,7 +126,7 @@ router.get('/dashboard', adminRequired, async (_req, res) => {
       }];
     }),
     categoryStats: categories.map((c) => ({ name: c.name, count: c._count.products })),
-    recentOrders: orders.slice(0, 8).map(mapOrder),
+    recentOrders: recentOrders.map(mapOrder),
   });
 });
 

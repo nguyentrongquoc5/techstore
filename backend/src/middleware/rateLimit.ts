@@ -11,6 +11,6 @@ export function createApiLimiter(options: ApiLimiterOptions = {}) {
     message: { message: 'Quá nhiều yêu cầu, vui lòng thử lại sau' },
     skip: (req) =>
       process.env.NODE_ENV === 'test' ||
-      req.originalUrl.split('?')[0] === '/api/health',
+      ['/api/health', '/api/ready'].includes(req.originalUrl.split('?')[0]),
   });
 }
